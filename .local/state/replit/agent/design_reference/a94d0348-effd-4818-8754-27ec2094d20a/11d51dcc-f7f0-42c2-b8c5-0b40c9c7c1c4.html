@@ -1,0 +1,542 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmLink - Local Produce & Livestock Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    border: "var(--border)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(46 100% 97%);
+            --foreground: hsl(24 10% 10%);
+            --card: hsl(46 50% 96%);
+            --card-foreground: hsl(24 10% 10%);
+            --primary: hsl(142 76% 36%);
+            --primary-foreground: hsl(0 0% 98%);
+            --secondary: hsl(39 85% 35%);
+            --secondary-foreground: hsl(0 0% 98%);
+            --muted: hsl(84 100% 45%);
+            --muted-foreground: hsl(24 6% 45%);
+            --accent: hsl(20 91% 48%);
+            --accent-foreground: hsl(0 0% 98%);
+            --border: hsl(46 30% 86%);
+            --ring: hsl(142 76% 36%);
+            --radius: 0.75rem;
+        }
+        
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .product-card {
+            transition: all 0.2s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .badge-verified {
+            background: linear-gradient(135deg, var(--primary), var(--muted));
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans">
+    <div class="app-container bg-background">
+        
+        <!-- Header -->
+        <header class="floating-nav fixed top-0 left-1/2 transform -translate-x-1/2 w-full max-w-[480px] z-50 px-4 py-3 border-b border-border">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-leaf text-primary-foreground text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-primary">FarmLink</h1>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button class="p-2 rounded-lg hover:bg-muted/20">
+                        <i class="fas fa-search text-muted-foreground"></i>
+                    </button>
+                    <button class="p-2 rounded-lg hover:bg-muted/20 relative">
+                        <i class="fas fa-bell text-muted-foreground"></i>
+                        <span class="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="pt-20 pb-20">
+            
+            <!-- Home Screen -->
+            <div id="home" class="screen active">
+                
+                <!-- Category Filter -->
+                <div class="px-4 mb-6">
+                    <div class="flex space-x-2 overflow-x-auto pb-2">
+                        <button class="px-4 py-2 bg-primary text-primary-foreground rounded-full whitespace-nowrap text-sm font-medium">
+                            All
+                        </button>
+                        <button class="px-4 py-2 bg-card text-card-foreground rounded-full whitespace-nowrap text-sm border border-border">
+                            Vegetables
+                        </button>
+                        <button class="px-4 py-2 bg-card text-card-foreground rounded-full whitespace-nowrap text-sm border border-border">
+                            Fruits
+                        </button>
+                        <button class="px-4 py-2 bg-card text-card-foreground rounded-full whitespace-nowrap text-sm border border-border">
+                            Livestock
+                        </button>
+                        <button class="px-4 py-2 bg-card text-card-foreground rounded-full whitespace-nowrap text-sm border border-border">
+                            Grains
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Market Banner -->
+                <div class="px-4 mb-6">
+                    <div class="bg-gradient-to-r from-primary to-muted p-4 rounded-xl text-primary-foreground">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <div class="w-2 h-2 bg-primary-foreground rounded-full animate-pulse"></div>
+                            <span class="text-sm font-medium">Live Market Feed</span>
+                        </div>
+                        <p class="text-sm opacity-90">127 fresh items posted in the last hour</p>
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="px-4 space-y-4">
+                    
+                    <!-- Product Card 1 -->
+                    <div class="product-card bg-card rounded-xl border border-border overflow-hidden shadow-sm">
+                        <div class="relative">
+                            <!-- Fresh tomatoes on a wooden table at farmer's market -->
+                            <img src="https://pixabay.com/get/g1aa2608a6cf674e7e74d127a7b38deaa0606bde94a3a0d340c217fed5d1395ff04f1f0a9d8015e1002703f490b133e00822983531a75e08c52edd428dee05e7c_1280.jpg" 
+                                 alt="Fresh organic tomatoes" 
+                                 class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs font-medium">
+                                Fresh Today
+                            </div>
+                            <div class="absolute top-3 left-3 badge-verified text-primary-foreground px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1">
+                                <i class="fas fa-check-circle text-xs"></i>
+                                <span>Verified</span>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-start justify-between mb-2">
+                                <h3 class="text-lg font-semibold text-card-foreground">Organic Tomatoes</h3>
+                                <span class="text-xl font-bold text-primary">$3.50/kg</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">Fresh organic tomatoes from Sarah's Farm. Perfect for salads and cooking. Harvested this morning.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-sm text-muted-foreground">Available: 25kg</span>
+                                    <span class="text-sm text-muted-foreground">📍 2.3km away</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 mt-3">
+                                <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-muted-foreground text-xs"></i>
+                                </div>
+                                <span class="text-sm font-medium text-card-foreground">Sarah Johnson</span>
+                                <div class="flex text-yellow-500 text-xs">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 2 -->
+                    <div class="product-card bg-card rounded-xl border border-border overflow-hidden shadow-sm">
+                        <div class="relative">
+                            <!-- Free-range chickens in a green pasture -->
+                            <img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                                 alt="Free-range chickens" 
+                                 class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-accent text-accent-foreground px-2 py-1 rounded-full text-xs font-medium">
+                                Livestock
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-start justify-between mb-2">
+                                <h3 class="text-lg font-semibold text-card-foreground">Free-Range Chickens</h3>
+                                <span class="text-xl font-bold text-primary">$45/each</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">Healthy free-range chickens, 3-4 months old. Perfect for families looking for fresh poultry.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-sm text-muted-foreground">Available: 12 chickens</span>
+                                    <span class="text-sm text-muted-foreground">📍 5.1km away</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 mt-3">
+                                <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-muted-foreground text-xs"></i>
+                                </div>
+                                <span class="text-sm font-medium text-card-foreground">Mike Thompson</span>
+                                <div class="flex text-yellow-500 text-xs">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 3 -->
+                    <div class="product-card bg-card rounded-xl border border-border overflow-hidden shadow-sm">
+                        <div class="relative">
+                            <!-- Colorful bell peppers at a farmer's market stall -->
+                            <img src="https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                                 alt="Colorful bell peppers" 
+                                 class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs font-medium">
+                                New
+                            </div>
+                            <div class="absolute top-3 left-3 badge-verified text-primary-foreground px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1">
+                                <i class="fas fa-check-circle text-xs"></i>
+                                <span>Verified</span>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-start justify-between mb-2">
+                                <h3 class="text-lg font-semibold text-card-foreground">Mixed Bell Peppers</h3>
+                                <span class="text-xl font-bold text-primary">$4.20/kg</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">Colorful mix of red, yellow, and green bell peppers. Great for stir-fries and salads.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-sm text-muted-foreground">Available: 18kg</span>
+                                    <span class="text-sm text-muted-foreground">📍 1.8km away</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 mt-3">
+                                <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-muted-foreground text-xs"></i>
+                                </div>
+                                <span class="text-sm font-medium text-card-foreground">Lisa Green</span>
+                                <div class="flex text-yellow-500 text-xs">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 4 -->
+                    <div class="product-card bg-card rounded-xl border border-border overflow-hidden shadow-sm">
+                        <div class="relative">
+                            <!-- Fresh corn on the cob displayed at a market -->
+                            <img src="https://images.unsplash.com/photo-1551754655-cd27e38d2076?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                                 alt="Fresh corn on the cob" 
+                                 class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-secondary text-secondary-foreground px-2 py-1 rounded-full text-xs font-medium">
+                                Bulk Deal
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-start justify-between mb-2">
+                                <h3 class="text-lg font-semibold text-card-foreground">Sweet Corn</h3>
+                                <span class="text-xl font-bold text-primary">$2.80/dozen</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">Fresh sweet corn, perfect for grilling or boiling. Bulk pricing available for restaurants.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-sm text-muted-foreground">Available: 50+ dozen</span>
+                                    <span class="text-sm text-muted-foreground">📍 3.7km away</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 mt-3">
+                                <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-muted-foreground text-xs"></i>
+                                </div>
+                                <span class="text-sm font-medium text-card-foreground">Robert Farm Co.</span>
+                                <div class="flex text-yellow-500 text-xs">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Messages Screen -->
+            <div id="messages" class="screen">
+                <div class="px-4 py-6">
+                    <h2 class="text-2xl font-bold text-foreground mb-6">Messages</h2>
+                    
+                    <!-- Chat List -->
+                    <div class="space-y-4">
+                        <div class="bg-card rounded-xl border border-border p-4 flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-primary-foreground"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold text-card-foreground">Sarah Johnson</h3>
+                                    <span class="text-sm text-muted-foreground">2m ago</span>
+                                </div>
+                                <p class="text-sm text-muted-foreground">Hi! Are the tomatoes still available?</p>
+                            </div>
+                            <div class="w-3 h-3 bg-accent rounded-full"></div>
+                        </div>
+                        
+                        <div class="bg-card rounded-xl border border-border p-4 flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-secondary rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-secondary-foreground"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold text-card-foreground">Mike Thompson</h3>
+                                    <span class="text-sm text-muted-foreground">1h ago</span>
+                                </div>
+                                <p class="text-sm text-muted-foreground">Thanks for your order! Ready for pickup tomorrow.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Farmer Dashboard -->
+            <div id="dashboard" class="screen">
+                <div class="px-4 py-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-foreground">My Farm</h2>
+                        <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium flex items-center space-x-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Add Product</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-primary/10 rounded-xl p-4 border border-primary/20">
+                            <div class="text-2xl font-bold text-primary">$1,247</div>
+                            <div class="text-sm text-muted-foreground">This Month</div>
+                        </div>
+                        <div class="bg-accent/10 rounded-xl p-4 border border-accent/20">
+                            <div class="text-2xl font-bold text-accent">23</div>
+                            <div class="text-sm text-muted-foreground">Active Listings</div>
+                        </div>
+                    </div>
+
+                    <!-- My Listings -->
+                    <h3 class="text-lg font-semibold text-foreground mb-4">My Listings</h3>
+                    <div class="space-y-3">
+                        <div class="bg-card rounded-xl border border-border p-4 flex items-center space-x-3">
+                            <!-- Fresh vegetables in a wicker basket -->
+                            <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" 
+                                 alt="Organic vegetables" 
+                                 class="w-16 h-16 rounded-lg object-cover">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-card-foreground">Organic Tomatoes</h4>
+                                <p class="text-sm text-muted-foreground">$3.50/kg • 25kg available</p>
+                                <div class="flex items-center space-x-2 mt-1">
+                                    <span class="bg-primary/20 text-primary px-2 py-1 rounded-full text-xs">Active</span>
+                                    <span class="text-xs text-muted-foreground">12 views today</span>
+                                </div>
+                            </div>
+                            <button class="p-2 text-muted-foreground hover:text-foreground">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agricultural Info Screen -->
+            <div id="info" class="screen">
+                <div class="px-4 py-6">
+                    <h2 class="text-2xl font-bold text-foreground mb-6">Agricultural Resources</h2>
+                    
+                    <!-- Featured Article -->
+                    <div class="bg-gradient-to-r from-primary to-muted rounded-xl p-6 text-primary-foreground mb-6">
+                        <h3 class="text-lg font-bold mb-2">Featured: Sustainable Farming Practices</h3>
+                        <p class="text-sm opacity-90 mb-4">Learn about eco-friendly farming methods that increase yield while protecting the environment.</p>
+                        <button class="bg-primary-foreground text-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            Read More
+                        </button>
+                    </div>
+
+                    <!-- Resource Categories -->
+                    <div class="space-y-4">
+                        <div class="bg-card rounded-xl border border-border p-4">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-seedling text-primary"></i>
+                                </div>
+                                <h3 class="font-semibold text-card-foreground">Crop Management</h3>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">Best practices for planting, growing, and harvesting various crops.</p>
+                            <div class="flex items-center text-sm text-primary">
+                                <span>5 articles</span>
+                                <i class="fas fa-chevron-right ml-2"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-card rounded-xl border border-border p-4">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-10 h-10 bg-secondary/20 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-calendar text-secondary"></i>
+                                </div>
+                                <h3 class="font-semibold text-card-foreground">Upcoming Events</h3>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">Agricultural conferences, workshops, and training sessions.</p>
+                            <div class="flex items-center text-sm text-primary">
+                                <span>3 events this month</span>
+                                <i class="fas fa-chevron-right ml-2"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-card rounded-xl border border-border p-4">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-10 h-10 bg-accent/20 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-chart-line text-accent"></i>
+                                </div>
+                                <h3 class="font-semibold text-card-foreground">Market Insights</h3>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">Current market prices and demand trends for agricultural products.</p>
+                            <div class="flex items-center text-sm text-primary">
+                                <span>View trends</span>
+                                <i class="fas fa-chevron-right ml-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-[480px] bg-card border-t border-border">
+            <div class="flex items-center justify-around py-2">
+                <button onclick="showScreen('home')" class="nav-btn p-3 rounded-lg flex flex-col items-center space-y-1 text-primary">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                <button onclick="showScreen('messages')" class="nav-btn p-3 rounded-lg flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary">
+                    <i class="fas fa-comments text-lg"></i>
+                    <span class="text-xs font-medium">Messages</span>
+                </button>
+                <button onclick="showScreen('dashboard')" class="nav-btn p-3 rounded-lg flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary">
+                    <i class="fas fa-store text-lg"></i>
+                    <span class="text-xs font-medium">My Farm</span>
+                </button>
+                <button onclick="showScreen('info')" class="nav-btn p-3 rounded-lg flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary">
+                    <i class="fas fa-book text-lg"></i>
+                    <span class="text-xs font-medium">Resources</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Floating Action Button -->
+        <button class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors">
+            <i class="fas fa-plus text-lg"></i>
+        </button>
+
+    </div>
+
+    <script>
+        // Navigation functionality
+        function showScreen(screenId) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update navigation state
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-muted-foreground');
+            });
+            
+            event.target.closest('.nav-btn').classList.remove('text-muted-foreground');
+            event.target.closest('.nav-btn').classList.add('text-primary');
+        }
+
+        // TODO: Implement product search and filtering functionality
+        // TODO: Implement real-time messaging system
+        // TODO: Implement payment processing integration
+        // TODO: Implement image upload for product listings
+        // TODO: Implement location-based search
+        // TODO: Implement push notifications for new messages
+        // TODO: Implement farmer verification system
+    </script>
+</body>
+</html>

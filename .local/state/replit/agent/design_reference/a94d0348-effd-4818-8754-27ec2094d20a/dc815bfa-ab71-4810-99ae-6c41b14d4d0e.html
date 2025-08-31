@@ -1,0 +1,733 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmLink - Local Produce & Livestock Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(45 15% 97%);
+            --foreground: hsl(138 10% 15%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(138 10% 15%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(138 10% 15%);
+            --primary: hsl(138 35% 25%);
+            --primary-foreground: hsl(0 0% 98%);
+            --secondary: hsl(30 25% 45%);
+            --secondary-foreground: hsl(0 0% 98%);
+            --muted: hsl(120 10% 85%);
+            --muted-foreground: hsl(138 8% 40%);
+            --accent: hsl(120 40% 50%);
+            --accent-foreground: hsl(0 0% 98%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(0 0% 98%);
+            --border: hsl(120 8% 82%);
+            --input: hsl(120 8% 82%);
+            --ring: hsl(138 35% 25%);
+            --radius: 0.75rem;
+        }
+        
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-2px);
+            transition: transform 0.2s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-1px);
+            transition: transform 0.2s ease;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-background text-foreground min-h-screen font-sans">
+    <!-- @COMPONENT: MobileAppContainer -->
+    <div class="max-w-sm mx-auto bg-card shadow-2xl min-h-screen relative overflow-hidden">
+        
+        <!-- Home/Market Feed Screen -->
+        <!-- @COMPONENT: HomeScreen -->
+        <div id="home-screen" class="screen active">
+            <!-- Header -->
+            <header class="bg-primary text-primary-foreground px-4 py-6 relative">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                            <i class="fas fa-seedling text-accent-foreground text-sm"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold">FarmLink</h1>
+                            <p class="text-primary-foreground/80 text-xs" data-bind="user.location">Nairobi, Kenya</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button class="p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors" data-event="click:openNotifications">
+                            <i class="fas fa-bell text-primary-foreground text-sm"></i>
+                        </button>
+                        <button class="p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors" data-event="click:showProfile">
+                            <i class="fas fa-user text-primary-foreground text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="relative">
+                    <input type="text" placeholder="Search produce, livestock..." 
+                           class="w-full bg-card text-foreground px-4 py-3 pl-10 rounded-lg border border-border focus:ring-2 focus:ring-ring focus:border-transparent">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"></i>
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" data-event="click:showFilters">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Role Badge -->
+            <div class="px-4 -mt-3 mb-4 relative z-10">
+                <div class="inline-flex items-center bg-accent text-accent-foreground px-3 py-1 rounded-full text-xs font-medium">
+                    <i class="fas fa-shopping-cart mr-1"></i>
+                    <span data-bind="user.role">Buyer Account</span>
+                </div>
+            </div>
+
+            <!-- Quick Categories -->
+            <div class="px-4 mb-6">
+                <h2 class="text-lg font-semibold mb-3">Browse Categories</h2>
+                <div class="grid grid-cols-4 gap-3">
+                    <button class="category-card bg-card border border-border rounded-lg p-3 text-center hover:shadow-md transition-all" data-event="click:showCategory" data-category="vegetables">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-carrot text-green-600"></i>
+                        </div>
+                        <span class="text-xs font-medium">Vegetables</span>
+                    </button>
+                    <button class="category-card bg-card border border-border rounded-lg p-3 text-center hover:shadow-md transition-all" data-event="click:showCategory" data-category="fruits">
+                        <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-apple-alt text-orange-600"></i>
+                        </div>
+                        <span class="text-xs font-medium">Fruits</span>
+                    </button>
+                    <button class="category-card bg-card border border-border rounded-lg p-3 text-center hover:shadow-md transition-all" data-event="click:showCategory" data-category="grains">
+                        <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-wheat-awn text-yellow-600"></i>
+                        </div>
+                        <span class="text-xs font-medium">Grains</span>
+                    </button>
+                    <button class="category-card bg-card border border-border rounded-lg p-3 text-center hover:shadow-md transition-all" data-event="click:showCategory" data-category="livestock">
+                        <div class="w-10 h-10 bg-brown-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-cow text-secondary"></i>
+                        </div>
+                        <span class="text-xs font-medium">Livestock</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Market Feed -->
+            <div class="px-4 mb-20">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-lg font-semibold">Fresh Today</h2>
+                    <span class="text-xs text-muted-foreground flex items-center">
+                        <div class="w-2 h-2 bg-accent rounded-full mr-1 animate-pulse"></div>
+                        Live Feed
+                    </span>
+                </div>
+                
+                <!-- Product Grid -->
+                <div class="space-y-3">
+                    <!-- Product Card 1 -->
+                    <div class="product-card bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all" data-mock="true">
+                        <div class="flex space-x-4">
+                            <div class="flex-shrink-0">
+                                <!-- Fresh organic tomatoes on the vine -->
+                                <img src="https://pixabay.com/get/g1582c590cd0bf689b505742ce65a077542f340e3f2bd2b0643c6bb8e762a73eac6c5275fffaaaa12bab1c0e5584d9efacea6a0c066df0ae7f4401102b97451d3_1280.jpg" 
+                                     alt="Fresh organic tomatoes" class="w-20 h-20 rounded-lg object-cover">
+                                <div class="mt-1 flex items-center">
+                                    <span class="w-2 h-2 bg-accent rounded-full mr-1"></span>
+                                    <span class="text-xs text-accent font-medium">Available</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between mb-1">
+                                    <h3 class="font-semibold text-sm truncate" data-bind="product.name">Organic Tomatoes</h3>
+                                    <span class="text-sm font-bold text-primary" data-bind="product.price">KES 120/kg</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-2" data-bind="product.description">Fresh vine tomatoes, just harvested</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center text-xs text-muted-foreground">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>
+                                        <span data-bind="seller.distance">2.3 km away</span>
+                                    </div>
+                                    <div class="flex items-center text-xs text-muted-foreground">
+                                        <i class="fas fa-user mr-1"></i>
+                                        <span data-bind="seller.name">Mary Wanjiku</span>
+                                        <i class="fas fa-badge-check text-accent ml-1" title="Verified Farmer"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-xs text-muted-foreground" data-bind="product.quantity">12 kg available</span>
+                                    <button class="bg-primary text-primary-foreground px-3 py-1 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors" data-event="click:viewProduct">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 2 -->
+                    <div class="product-card bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all" data-mock="true">
+                        <div class="flex space-x-4">
+                            <div class="flex-shrink-0">
+                                <!-- Fresh free-range chickens in a farm setting -->
+                                <img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=150" 
+                                     alt="Free-range chickens" class="w-20 h-20 rounded-lg object-cover">
+                                <div class="mt-1 flex items-center">
+                                    <span class="w-2 h-2 bg-yellow-500 rounded-full mr-1"></span>
+                                    <span class="text-xs text-yellow-600 font-medium">Low Stock</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between mb-1">
+                                    <h3 class="font-semibold text-sm truncate" data-bind="product.name">Free-Range Chickens</h3>
+                                    <span class="text-sm font-bold text-primary" data-bind="product.price">KES 1,200/each</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-2" data-bind="product.description">Healthy birds, 6 months old</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center text-xs text-muted-foreground">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>
+                                        <span data-bind="seller.distance">5.1 km away</span>
+                                    </div>
+                                    <div class="flex items-center text-xs text-muted-foreground">
+                                        <i class="fas fa-user mr-1"></i>
+                                        <span data-bind="seller.name">John Kiprotich</span>
+                                        <i class="fas fa-badge-check text-accent ml-1" title="Verified Farmer"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-xs text-yellow-600 font-medium" data-bind="product.quantity">Only 3 left</span>
+                                    <button class="bg-primary text-primary-foreground px-3 py-1 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors" data-event="click:viewProduct">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 3 -->
+                    <div class="product-card bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all" data-mock="true">
+                        <div class="flex space-x-4">
+                            <div class="flex-shrink-0">
+                                <!-- Fresh ripe avocados hanging on tree -->
+                                <img src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=150" 
+                                     alt="Fresh avocados" class="w-20 h-20 rounded-lg object-cover">
+                                <div class="mt-1 flex items-center">
+                                    <span class="w-2 h-2 bg-accent rounded-full mr-1"></span>
+                                    <span class="text-xs text-accent font-medium">Available</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between mb-1">
+                                    <h3 class="font-semibold text-sm truncate" data-bind="product.name">Hass Avocados</h3>
+                                    <span class="text-sm font-bold text-primary" data-bind="product.price">KES 15/each</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-2" data-bind="product.description">Perfect ripeness, ready to eat</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center text-xs text-muted-foreground">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>
+                                        <span data-bind="seller.distance">1.8 km away</span>
+                                    </div>
+                                    <div class="flex items-center text-xs text-muted-foreground">
+                                        <i class="fas fa-user mr-1"></i>
+                                        <span data-bind="seller.name">Grace Muthoni</span>
+                                        <i class="fas fa-badge-check text-accent ml-1" title="Verified Farmer"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-xs text-muted-foreground" data-bind="product.quantity">50+ available</span>
+                                    <button class="bg-primary text-primary-foreground px-3 py-1 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors" data-event="click:viewProduct">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 4 -->
+                    <div class="product-card bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all" data-mock="true">
+                        <div class="flex space-x-4">
+                            <div class="flex-shrink-0">
+                                <!-- Golden corn/maize kernels in a bowl -->
+                                <img src="https://images.unsplash.com/photo-1551754655-cd27e38d2076?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=150" 
+                                     alt="Fresh maize corn" class="w-20 h-20 rounded-lg object-cover">
+                                <div class="mt-1 flex items-center">
+                                    <span class="w-2 h-2 bg-accent rounded-full mr-1"></span>
+                                    <span class="text-xs text-accent font-medium">Available</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between mb-1">
+                                    <h3 class="font-semibold text-sm truncate" data-bind="product.name">Fresh Maize</h3>
+                                    <span class="text-sm font-bold text-primary" data-bind="product.price">KES 80/kg</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-2" data-bind="product.description">Sweet yellow corn, just harvested</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center text-xs text-muted-foreground">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>
+                                        <span data-bind="seller.distance">7.2 km away</span>
+                                    </div>
+                                    <div class="flex items-center text-xs text-muted-foreground">
+                                        <i class="fas fa-user mr-1"></i>
+                                        <span data-bind="seller.name">Peter Ochieng</span>
+                                        <i class="fas fa-badge-check text-accent ml-1" title="Verified Farmer"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-xs text-muted-foreground" data-bind="product.quantity">25 kg available</span>
+                                    <button class="bg-primary text-primary-foreground px-3 py-1 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors" data-event="click:viewProduct">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: HomeScreen -->
+
+        <!-- Agricultural Information Screen -->
+        <!-- @COMPONENT: AgriInfoScreen -->
+        <div id="agri-info-screen" class="screen">
+            <header class="bg-primary text-primary-foreground px-4 py-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <button onclick="showScreen('home-screen')" class="p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors">
+                        <i class="fas fa-arrow-left text-primary-foreground"></i>
+                    </button>
+                    <div>
+                        <h1 class="text-xl font-bold">Agricultural Hub</h1>
+                        <p class="text-primary-foreground/80 text-sm">Education & Resources</p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="px-4 py-6 space-y-6 mb-20">
+                <!-- Featured Article -->
+                <div class="bg-card border border-border rounded-xl overflow-hidden">
+                    <!-- Agricultural education workshop with farmers learning -->
+                    <img src="https://images.unsplash.com/photo-1494059980473-813e73ee784b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" 
+                         alt="Farmers attending educational workshop" class="w-full h-32 object-cover">
+                    <div class="p-4">
+                        <div class="flex items-center text-xs text-muted-foreground mb-2">
+                            <i class="fas fa-calendar mr-1"></i>
+                            <span>Dec 15, 2024</span>
+                            <span class="mx-2">•</span>
+                            <span class="bg-accent text-accent-foreground px-2 py-1 rounded-full">Featured</span>
+                        </div>
+                        <h3 class="font-semibold mb-2" data-mock="true">Sustainable Farming Practices for Small-Scale Farmers</h3>
+                        <p class="text-sm text-muted-foreground mb-3" data-mock="true">Learn modern techniques to increase yield while preserving soil health and reducing costs.</p>
+                        <button class="text-primary font-medium text-sm hover:underline" data-event="click:readArticle">
+                            Read More <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div>
+                    <h2 class="text-lg font-semibold mb-3">Browse Topics</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="bg-card border border-border rounded-lg p-4 text-left hover:shadow-md transition-all" data-event="click:showTopic" data-topic="pest-management">
+                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-bug text-red-600"></i>
+                            </div>
+                            <h3 class="font-medium text-sm mb-1">Pest Management</h3>
+                            <p class="text-xs text-muted-foreground">Natural solutions</p>
+                        </button>
+                        <button class="bg-card border border-border rounded-lg p-4 text-left hover:shadow-md transition-all" data-event="click:showTopic" data-topic="soil-health">
+                            <div class="w-10 h-10 bg-brown-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-seedling text-secondary"></i>
+                            </div>
+                            <h3 class="font-medium text-sm mb-1">Soil Health</h3>
+                            <p class="text-xs text-muted-foreground">Fertility tips</p>
+                        </button>
+                        <button class="bg-card border border-border rounded-lg p-4 text-left hover:shadow-md transition-all" data-event="click:showTopic" data-topic="weather">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-cloud-sun text-blue-600"></i>
+                            </div>
+                            <h3 class="font-medium text-sm mb-1">Weather Updates</h3>
+                            <p class="text-xs text-muted-foreground">Local forecasts</p>
+                        </button>
+                        <button class="bg-card border border-border rounded-lg p-4 text-left hover:shadow-md transition-all" data-event="click:showTopic" data-topic="market-prices">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-chart-line text-green-600"></i>
+                            </div>
+                            <h3 class="font-medium text-sm mb-1">Market Prices</h3>
+                            <p class="text-xs text-muted-foreground">Daily rates</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Articles -->
+                <div>
+                    <h2 class="text-lg font-semibold mb-3">Recent Articles</h2>
+                    <div class="space-y-3">
+                        <div class="bg-card border border-border rounded-lg p-4 flex space-x-3" data-mock="true">
+                            <div class="w-16 h-16 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-leaf text-accent text-lg"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-medium text-sm mb-1">Organic Fertilizer Guide</h3>
+                                <p class="text-xs text-muted-foreground mb-2">Make your own compost at home</p>
+                                <span class="text-xs text-muted-foreground">5 min read</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card border border-border rounded-lg p-4 flex space-x-3" data-mock="true">
+                            <div class="w-16 h-16 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-tint text-blue-500 text-lg"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-medium text-sm mb-1">Water Conservation Tips</h3>
+                                <p class="text-xs text-muted-foreground mb-2">Efficient irrigation methods</p>
+                                <span class="text-xs text-muted-foreground">3 min read</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Events -->
+                <div>
+                    <h2 class="text-lg font-semibold mb-3">Upcoming Events</h2>
+                    <div class="space-y-3">
+                        <div class="bg-card border border-border rounded-lg p-4" data-mock="true">
+                            <div class="flex items-start justify-between mb-2">
+                                <h3 class="font-medium text-sm">Farmer Training Workshop</h3>
+                                <span class="text-xs bg-accent text-accent-foreground px-2 py-1 rounded-full">Free</span>
+                            </div>
+                            <p class="text-xs text-muted-foreground mb-2">Learn modern farming techniques</p>
+                            <div class="flex items-center text-xs text-muted-foreground">
+                                <i class="fas fa-calendar mr-1"></i>
+                                <span>Dec 20, 2024 • 9:00 AM</span>
+                                <span class="mx-2">•</span>
+                                <i class="fas fa-map-marker-alt mr-1"></i>
+                                <span>Kiambu Agricultural Center</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AgriInfoScreen -->
+
+        <!-- Profile/Dashboard Screen -->
+        <!-- @COMPONENT: ProfileScreen -->
+        <div id="profile-screen" class="screen">
+            <header class="bg-primary text-primary-foreground px-4 py-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <button onclick="showScreen('home-screen')" class="p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors">
+                        <i class="fas fa-arrow-left text-primary-foreground"></i>
+                    </button>
+                    <div class="flex-1">
+                        <h1 class="text-xl font-bold">My Profile</h1>
+                        <p class="text-primary-foreground/80 text-sm" data-bind="user.email">buyer@farmlink.com</p>
+                    </div>
+                    <button class="p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors" data-event="click:editProfile">
+                        <i class="fas fa-edit text-primary-foreground"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="px-4 py-6 space-y-6 mb-20">
+                <!-- Profile Info -->
+                <div class="bg-card border border-border rounded-xl p-6">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-accent-foreground text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h2 class="font-semibold text-lg" data-bind="user.name" data-mock="true">Alice Wanjiku</h2>
+                            <p class="text-muted-foreground text-sm" data-bind="user.role">Buyer Account</p>
+                            <div class="flex items-center mt-1">
+                                <i class="fas fa-map-marker-alt text-muted-foreground text-xs mr-1"></i>
+                                <span class="text-xs text-muted-foreground" data-bind="user.location" data-mock="true">Nairobi, Kenya</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 pt-4 border-t border-border">
+                        <div class="text-center">
+                            <p class="text-xl font-bold text-primary" data-bind="user.stats.orders" data-mock="true">12</p>
+                            <p class="text-xs text-muted-foreground">Orders</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-xl font-bold text-primary" data-bind="user.stats.saved" data-mock="true">8</p>
+                            <p class="text-xs text-muted-foreground">Saved</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-xl font-bold text-primary" data-bind="user.stats.reviews" data-mock="true">5</p>
+                            <p class="text-xs text-muted-foreground">Reviews</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Actions -->
+                <div class="space-y-3">
+                    <button class="w-full bg-card border border-border rounded-lg p-4 flex items-center justify-between hover:shadow-md transition-all" data-event="click:viewOrders">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-shopping-bag text-blue-600"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-medium text-sm">My Orders</h3>
+                                <p class="text-xs text-muted-foreground">View order history</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted-foreground"></i>
+                    </button>
+
+                    <button class="w-full bg-card border border-border rounded-lg p-4 flex items-center justify-between hover:shadow-md transition-all" data-event="click:viewSaved">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-heart text-red-600"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-medium text-sm">Saved Items</h3>
+                                <p class="text-xs text-muted-foreground">Wishlist & favorites</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted-foreground"></i>
+                    </button>
+
+                    <button class="w-full bg-card border border-border rounded-lg p-4 flex items-center justify-between hover:shadow-md transition-all" data-event="click:viewNotifications">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-bell text-yellow-600"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-medium text-sm">Notifications</h3>
+                                <p class="text-xs text-muted-foreground">Alerts & updates</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted-foreground"></i>
+                    </button>
+
+                    <button class="w-full bg-card border border-border rounded-lg p-4 flex items-center justify-between hover:shadow-md transition-all" data-event="click:viewSettings">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-cog text-gray-600"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-medium text-sm">Settings</h3>
+                                <p class="text-xs text-muted-foreground">Privacy & preferences</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted-foreground"></i>
+                    </button>
+                </div>
+
+                <!-- Support -->
+                <div class="bg-muted rounded-xl p-4">
+                    <h3 class="font-medium text-sm mb-2">Need Help?</h3>
+                    <p class="text-xs text-muted-foreground mb-3">Contact our support team for assistance</p>
+                    <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors" data-event="click:contactSupport">
+                        <i class="fas fa-headset mr-2"></i>Contact Support
+                    </button>
+                </div>
+
+                <!-- Role Switch (for demo) -->
+                <div class="bg-card border border-border rounded-xl p-4">
+                    <h3 class="font-medium text-sm mb-3">Account Type</h3>
+                    <div class="space-y-2">
+                        <button class="w-full text-left p-2 rounded-lg bg-accent text-accent-foreground font-medium text-sm" data-event="click:switchRole" data-role="buyer">
+                            <i class="fas fa-shopping-cart mr-2"></i>Buyer Account (Current)
+                        </button>
+                        <button class="w-full text-left p-2 rounded-lg hover:bg-muted transition-colors text-sm" data-event="click:switchRole" data-role="seller">
+                            <i class="fas fa-store mr-2"></i>Switch to Seller
+                        </button>
+                        <button class="w-full text-left p-2 rounded-lg hover:bg-muted transition-colors text-sm" data-event="click:switchRole" data-role="guest">
+                            <i class="fas fa-eye mr-2"></i>Browse as Guest
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ProfileScreen -->
+
+        <!-- Bottom Navigation -->
+        <!-- @COMPONENT: BottomNavigation -->
+        <nav class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-sm bg-card border-t border-border">
+            <div class="flex items-center justify-around py-2">
+                <button onclick="showScreen('home-screen')" class="nav-item flex flex-col items-center space-y-1 py-2 px-4 active" data-screen="home-screen">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs">Home</span>
+                </button>
+                <button onclick="showScreen('search-screen')" class="nav-item flex flex-col items-center space-y-1 py-2 px-4" data-screen="search-screen">
+                    <i class="fas fa-search text-lg"></i>
+                    <span class="text-xs">Search</span>
+                </button>
+                <button onclick="showScreen('agri-info-screen')" class="nav-item flex flex-col items-center space-y-1 py-2 px-4" data-screen="agri-info-screen">
+                    <i class="fas fa-book text-lg"></i>
+                    <span class="text-xs">Learn</span>
+                </button>
+                <button onclick="showScreen('messages-screen')" class="nav-item flex flex-col items-center space-y-1 py-2 px-4" data-screen="messages-screen">
+                    <i class="fas fa-comments text-lg"></i>
+                    <span class="text-xs">Messages</span>
+                </button>
+                <button onclick="showScreen('profile-screen')" class="nav-item flex flex-col items-center space-y-1 py-2 px-4" data-screen="profile-screen">
+                    <i class="fas fa-user text-lg"></i>
+                    <span class="text-xs">Profile</span>
+                </button>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: BottomNavigation -->
+
+        <!-- Floating Action Button (for sellers) -->
+        <!-- @COMPONENT: FloatingActionButton -->
+        <button id="fab" class="fixed bottom-20 right-4 w-14 h-14 bg-accent text-accent-foreground rounded-full shadow-lg flex items-center justify-center hover:shadow-xl transition-all hidden" data-event="click:addProduct">
+            <i class="fas fa-plus text-xl"></i>
+        </button>
+        <!-- @END_COMPONENT: FloatingActionButton -->
+    </div>
+    <!-- @END_COMPONENT: MobileAppContainer -->
+
+    <script>
+        // Simple screen navigation system
+        (function() {
+            window.showScreen = function(screenId) {
+                // Hide all screens
+                document.querySelectorAll('.screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                
+                // Show target screen
+                const targetScreen = document.getElementById(screenId);
+                if (targetScreen) {
+                    targetScreen.classList.add('active');
+                }
+                
+                // Update bottom navigation
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                    if (item.dataset.screen === screenId) {
+                        item.classList.add('active');
+                    }
+                });
+            };
+
+            // Role switching demo
+            window.switchUserRole = function(role) {
+                const fab = document.getElementById('fab');
+                const roleDisplay = document.querySelector('[data-bind="user.role"]');
+                
+                if (role === 'seller') {
+                    fab.classList.remove('hidden');
+                    roleDisplay.textContent = 'Seller Account';
+                } else if (role === 'buyer') {
+                    fab.classList.add('hidden');
+                    roleDisplay.textContent = 'Buyer Account';
+                } else if (role === 'guest') {
+                    fab.classList.add('hidden');
+                    roleDisplay.textContent = 'Guest User';
+                }
+            };
+
+            // Apply navigation styling
+            const style = document.createElement('style');
+            style.textContent = `
+                .nav-item {
+                    color: var(--muted-foreground);
+                    transition: color 0.2s ease;
+                }
+                .nav-item.active {
+                    color: var(--primary);
+                }
+                .nav-item:hover {
+                    color: var(--primary);
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Event delegation for role switching
+            document.addEventListener('click', function(e) {
+                if (e.target.dataset.event && e.target.dataset.event.includes('switchRole')) {
+                    const role = e.target.dataset.role;
+                    if (role) {
+                        switchUserRole(role);
+                    }
+                }
+            });
+
+            // TODO: Implement business logic, API calls, or state management
+            // TODO: Add real authentication system
+            // TODO: Implement geolocation services
+            // TODO: Add payment processing
+            // TODO: Implement real-time messaging
+            // TODO: Add push notifications
+            // TODO: Implement image upload functionality
+            // TODO: Add inventory management system
+        })();
+    </script>
+</body>
+</html>
